@@ -13,7 +13,8 @@ resource "docker_network" "frontend" {
   driver = "bridge"
 
   ipam_config {
-    subnet = var.frontend_subnet
+    subnet  = var.frontend_subnet
+    gateway = cidrhost(var.frontend_subnet, 1)
   }
 
   dynamic "labels" {
@@ -32,7 +33,8 @@ resource "docker_network" "backend" {
   internal = true
 
   ipam_config {
-    subnet = var.backend_subnet
+    subnet  = var.backend_subnet
+    gateway = cidrhost(var.backend_subnet, 1)
   }
 
   dynamic "labels" {
