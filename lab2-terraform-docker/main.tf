@@ -92,9 +92,6 @@ resource "docker_container" "db" {
     retries  = 5
   }
 
-  # Quick win: limit memory so one container cannot take the whole VM
-  memory = 512
-
   dynamic "labels" {
     for_each = local.labels
     content {
@@ -108,7 +105,6 @@ resource "docker_container" "app" {
   name    = local.app_name
   image   = docker_image.app.image_id
   restart = "unless-stopped"
-  memory  = 256
 
   env = [
     "DB_HOST=db",
@@ -141,7 +137,6 @@ resource "docker_container" "proxy" {
   name    = "${var.project}-proxy"
   image   = docker_image.nginx.image_id
   restart = "unless-stopped"
-  memory  = 256
 
   networks_advanced {
     name = module.networks.frontend_name
