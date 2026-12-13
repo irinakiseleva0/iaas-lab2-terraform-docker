@@ -84,6 +84,17 @@ resource "docker_container" "db" {
     container_path = "/var/lib/postgresql/data"
   }
 
+  # Quick win: Docker knows when PostgreSQL is really ready
+  healthcheck {
+    test     = ["CMD-SHELL", "pg_isready -U ${var.db_user} -d ${var.db_name}"]
+    interval = "10s"
+    timeout  = "3s"
+    retries  = 5
+  }
+
+  # Quick win: limit memory so one container cannot take the whole VM
+  memory = 512
+
   dynamic "labels" {
     for_each = local.labels
     content {
@@ -97,6 +108,7 @@ resource "docker_container" "app" {
   name    = local.app_name
   image   = docker_image.app.image_id
   restart = "unless-stopped"
+  memory  = 256
 
   env = [
     "DB_HOST=db",
@@ -129,6 +141,7 @@ resource "docker_container" "proxy" {
   name    = "${var.project}-proxy"
   image   = docker_image.nginx.image_id
   restart = "unless-stopped"
+  memory  = 256
 
   networks_advanced {
     name = module.networks.frontend_name
